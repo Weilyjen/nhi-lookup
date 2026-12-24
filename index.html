@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>健保用藥品項 ＆ 支付標準極速查詢｜萬華衛康內科診所 × Antigravity</title>
+<meta name="description" content="免費公開查詢全台健保給付用藥（13,900+筆）與診療／檢驗支付標準（6,100+筆），支援一鍵查同成分、查同ATC、單複方／含量／劑型篩選與全欄位排序。由萬華衛康內科診所與 Google Antigravity 設計建置。">
+<meta property="og:title" content="健保用藥品項 ＆ 支付標準極速查詢｜萬華衛康內科診所 × Antigravity">
+<meta property="og:description" content="毫秒查詢 13,900+ 筆健保藥品與 6,100+ 筆健保支付標準，一鍵查同成分、查同ATC、診所C碼篩選，完全免費公開分享。">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --pri:#1d4ed8; --pri-d:#1e40af; --pri-l:#eff6ff;
+    --bg:#f1f5f9; --card:#fff; --txt:#0f172a; --sub:#64748b; --bd:#cbd5e1;
+    --grn:#15803d; --grn-bg:#dcfce7; --amb:#b45309; --amb-bg:#fef3c7;
+    --pur:#6d28d9; --pur-bg:#ede9fe; --teal:#0f766e; --line:#06c755; --gmap:#ea4335;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Microsoft JhengHei","Noto Sans TC",sans-serif;
+         background:var(--bg); color:var(--txt); line-height:1.5; }
+  .hero { background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 60%,#0f766e 100%); color:#fff;
+          padding:18px 18px 16px; position:sticky; top:0; z-index:30; box-shadow:0 4px 16px rgba(15,23,42,.22); }
+  .hero-in { max-width:1380px; margin:0 auto; display:flex; align-items:center; justify-content:space-between;
+             flex-wrap:wrap; gap:12px; }
+  .hero h1 { margin:0; font-size:20px; letter-spacing:.2px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .hero .credit { font-size:12.5px; color:#cbd5e1; margin-top:4px; }
+  .hero .credit b { color:#fff; }
+  .cta-group { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .cta { display:inline-flex; align-items:center; gap:6px; padding:8px 13px; border-radius:999px;
+         font-size:13px; font-weight:800; text-decoration:none; border:none; cursor:pointer; color:#fff;
+         transition:transform .12s, opacity .15s; box-shadow:0 2px 8px rgba(0,0,0,.18); }
+  .cta:hover { transform:translateY(-1px); opacity:.95; }
+  .cta-line { background:var(--line); }
+  .cta-map { background:var(--gmap); }
+  .cta-share { background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.35); }
+  .wrap { max-width:1380px; margin:16px auto; padding:0 14px 48px; }
+  .search-card { background:var(--card); border-radius:14px; padding:16px; border:1px solid #e2e8f0;
+                 box-shadow:0 2px 12px rgba(15,23,42,.06); margin-bottom:14px; }
+  .search-row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .q-input { flex:1; min-width:240px; font-size:16px; padding:11px 14px; border:2px solid #93c5fd;
+             border-radius:10px; outline:none; }
+  .q-input:focus { border-color:var(--pri); box-shadow:0 0 0 3px rgba(29,78,216,.15); }
+  .btn { padding:10px 16px; border:none; border-radius:10px; font-size:14px; font-weight:800;
+         cursor:pointer; background:var(--pri); color:#fff; }
+  .btn:hover { background:var(--pri-d); }
+  .btn-sub { background:#e2e8f0; color:#334155; }
+  .btn-sub:hover { background:#cbd5e1; }
+  .flt-row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:10px; font-size:13px; }
+  .drug-flt-bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:10px; padding-top:10px;
+                  border-top:1px dashed #e2e8f0; font-size:13px; }
+  .flt-input, .flt-sel { padding:6px 10px; border:1.5px solid var(--bd); border-radius:8px; font-size:13px; background:#fff; }
+  .chip { padding:5px 12px; border-radius:999px; border:1.5px solid var(--bd); background:#fff;
+          color:#334155; font-weight:700; cursor:pointer; }
+  .chip.on { background:var(--pri); color:#fff; border-color:var(--pri); }
+  .qhint { padding:4px 10px; border-radius:8px; background:#f8fafc; border:1px solid #e2e8f0;
+           color:#475569; cursor:pointer; font-size:12.5px; font-weight:700; }
+  .qhint:hover { background:#e0f2fe; border-color:#38bdf8; color:#0369a1; }
+  .sec-hd { display:flex; align-items:center; justify-content:space-between; margin:16px 0 8px; flex-wrap:wrap; gap:8px; }
+  .sec-hd h2 { margin:0; font-size:16px; color:#1e293b; }
+  .tbl-box { background:var(--card); border-radius:12px; border:1px solid #e2e8f0; overflow-x:auto;
+             box-shadow:0 1px 6px rgba(15,23,42,.04); }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th { background:#f8fafc; color:#334155; padding:9px 10px; text-align:left; border-bottom:2px solid #e2e8f0;
+       white-space:nowrap; user-select:none; }
+  th.sortable { cursor:pointer; }
+  th.sortable:hover { background:#e2e8f0; color:#0f172a; }
+  th .sort-ind { margin-left:4px; font-size:11px; color:#94a3b8; }
+  th.sorted-asc .sort-ind, th.sorted-desc .sort-ind { color:var(--pri); font-weight:900; }
+  td { padding:8px 10px; border-bottom:1px solid #f1f5f9; vertical-align:top; }
+  tr:hover td { background:#f8fafc; }
+  .code-badge { font-family:Consolas,monospace; font-weight:800; background:#eff6ff; color:#1d4ed8;
+                padding:2px 7px; border-radius:6px; display:inline-block; cursor:pointer; }
+  .c-badge { background:var(--grn-bg); color:var(--grn); font-size:11px; font-weight:800;
+             padding:2px 6px; border-radius:999px; margin-left:4px; }
+  .atc-badge { font-family:Consolas,monospace; background:var(--pur-bg); color:var(--pur);
+               font-size:11.5px; font-weight:800; padding:2px 6px; border-radius:5px; }
+  .mix-badge { background:var(--amb-bg); color:var(--amb); font-size:11px; font-weight:800;
+               padding:2px 6px; border-radius:5px; }
+  .same-btn { margin-top:4px; padding:2px 7px; font-size:11px; font-weight:700; border-radius:6px;
+              border:1px solid #93c5fd; background:#eff6ff; color:#1d4ed8; cursor:pointer; }
+  .same-btn:hover { background:#dbeafe; }
+  .same-atc-btn { border-color:#c4b5fd; background:#f5f3ff; color:#6d28d9; }
+  .same-atc-btn:hover { background:#ede9fe; }
+  .price { font-weight:800; color:var(--teal); white-space:nowrap; text-align:right; }
+  .sub-txt { font-size:12px; color:var(--sub); margin-top:2px; }
+  .loading-box { text-align:center; padding:34px 16px; color:#475569; font-size:14.5px; }
+  .footer { max-width:1380px; margin:24px auto 0; padding:18px 16px 32px; border-top:1px solid #cbd5e1;
+            display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;
+            font-size:12.5px; color:#475569; }
+  .footer-brand { line-height:1.7; }
+  .footer-brand b { color:#0f172a; }
+  .toast { position:fixed; bottom:20px; right:20px; background:#0f172a; color:#fff; padding:10px 16px;
+           border-radius:10px; font-size:13.5px; font-weight:700; display:none; z-index:99; box-shadow:0 6px 18px rgba(0,0,0,.3); }
+  @media (max-width:680px) {
+    .hero h1 { font-size:17px; }
+    .cta { padding:7px 11px; font-size:12px; }
+    .q-input { font-size:15px; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <div>
+      <h1>🔍 健保用藥品項 ＆ 支付標準極速查詢</h1>
+      <div class="credit">
+        由 <b>萬華衛康內科診所</b> × <b>Google Antigravity</b> 設計建置｜免費公開查詢與分享｜
+        <span id="meta-info">資料載入中...</span>
+      </div>
+    </div>
+    <div class="cta-group">
+      <a class="cta cta-map" href="https://maps.app.goo.gl/7aXC49YP84Gz7LCX8" target="_blank" rel="noopener">📍 萬華衛康 Google 地圖</a>
+      <a class="cta cta-line" href="https://line.23092807.com" target="_blank" rel="noopener">💬 加入官方 LINE 帳號</a>
+      <button class="cta cta-share" onclick="shareTool()">🔗 分享本工具</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="search-card">
+    <div class="search-row">
+      <input id="q" class="q-input" type="text" autofocus
+             placeholder="輸入健保碼（09044C、P1407C、BC22886100）、中英文藥名（Norvasc）、成分（Amlodipine）或 ATC（C10AA05）..."
+             onkeydown="if(event.key==='Enter')doSearch()">
+      <button class="btn" onclick="doSearch()">🔍 查詢</button>
+      <button class="btn btn-sub" onclick="resetAll()">清除</button>
+    </div>
+
+    <div class="flt-row">
+      <span><b>範圍：</b></span>
+      <button class="chip on" data-k="all" onclick="setKind('all', this)">全部</button>
+      <button class="chip" data-k="fee" onclick="setKind('fee', this)">🧪 診療／檢驗支付標準</button>
+      <button class="chip" data-k="drug" onclick="setKind('drug', this)">💊 健保用藥品項</button>
+      <label style="margin-left:6px;font-weight:700;cursor:pointer;">
+        <input type="checkbox" id="chk-c" onchange="doSearch()"> 僅看診所可申報（尾碼 C）
+      </label>
+      <span style="margin-left:auto;color:#64748b;">範例快查：</span>
+      <span class="qhint" onclick="quickQ('09044C')">09044C LDL</span>
+      <span class="qhint" onclick="quickQ('12111C')">12111C 微白蛋白</span>
+      <span class="qhint" onclick="quickQ('P1407C')">P1407C 糖尿病</span>
+      <span class="qhint" onclick="quickQ('NORVASC')">Norvasc</span>
+      <span class="qhint" onclick="quickQ('ATORVASTATIN')">Atorvastatin</span>
+      <span class="qhint" onclick="quickQ('C10AA05')">C10AA05</span>
+    </div>
+
+    <div class="drug-flt-bar">
+      <span><b>💊 同成分藥品篩選：</b></span>
+      <select id="sel-mix" class="flt-sel" onchange="doSearch()">
+        <option value="">單／複方（全部）</option>
+        <option value="單方">單方</option>
+        <option value="複方">複方</option>
+      </select>
+      <input id="inp-str" class="flt-input" style="width:150px;" type="text" placeholder="含量（如 5、10、20）"
+             onkeydown="if(event.key==='Enter')doSearch()">
+      <input id="inp-df" class="flt-input" style="width:170px;" list="df-list" placeholder="劑型（如 膜衣錠、緩釋）"
+             onkeydown="if(event.key==='Enter')doSearch()" onchange="doSearch()">
+      <datalist id="df-list">
+        <option value="膜衣錠"><option value="錠劑"><option value="持續性藥效錠">
+        <option value="緩釋"><option value="膠囊劑"><option value="注射液">
+        <option value="注射劑"><option value="口服液"><option value="懸液劑"><option value="乳膏">
+      </datalist>
+      <button class="chip" onclick="doSearch()" style="background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;">套用篩選</button>
+    </div>
+  </section>
+
+  <div id="status-bar" style="font-size:13px;color:#475569;margin-bottom:8px;">
+    <div class="loading-box" id="init-loading">⏳ 正在載入最新健保署用藥與支付標準資料（首次載入約 1 秒，之後毫秒離線查詢）...</div>
+  </div>
+
+  <section id="fee-sec" style="display:none;">
+    <div class="sec-hd"><h2 id="fee-title">🧪 診療／檢驗支付標準</h2></div>
+    <div class="tbl-box">
+      <table id="fee-tbl">
+        <thead>
+          <tr>
+            <th class="sortable" onclick="sortTable('fee',0,false,this)">健保碼<span class="sort-ind">⇅</span></th>
+            <th class="sortable" onclick="sortTable('fee',1,false,this)">中文名稱<span class="sort-ind">⇅</span></th>
+            <th class="sortable" onclick="sortTable('fee',2,false,this)">英文名稱<span class="sort-ind">⇅</span></th>
+            <th class="sortable" style="text-align:right;" onclick="sortTable('fee',3,true,this)">支付點數<span class="sort-ind">⇅</span></th>
+            <th class="sortable" onclick="sortTable('fee',4,false,this)">生效起迄<span class="sort-ind">⇅</span></th>
+            <th class="sortable" onclick="sortTable('fee',5,false,this)">章節／備註<span class="sort-ind">⇅</span></th>
+          </tr>
+        </thead>
+        <tbody id="fee-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="drug-sec" style="display:none;">
+    <div class="sec-hd"><h2 id="drug-title">💊 健保給付用藥品項</h2></div>
+    <div class="tbl-box">
+      <table id="drug-tbl">
+        <thead>
+          <tr>
+            <th class="sortable" onclick="sortTable('drug',0,false,this)">藥品代碼<span class="sort-ind">⇅</span></th>
+            <th class="sortable" onclick="sortTable('drug',1,false,this)">英文名／中文名<span class="sort-ind">⇅</span></th>
+            <th class="sortable" onclick="sortTable('drug',3,false,this)">單複方<span class="sort-ind">⇅</span></th>
+            <th class="sortable" onclick="sortTable('drug',4,false,this)">成分與含量<span class="sort-ind">⇅</span></th>
+            <th class="sortable" onclick="sortTable('drug',6,false,this)">劑型<span class="sort-ind">⇅</span></th>
+            <th class="sortable" onclick="sortTable('drug',7,false,this)">ATC<span class="sort-ind">⇅</span></th>
+            <th class="sortable" style="text-align:right;" onclick="sortTable('drug',8,true,this)">健保價<span class="sort-ind">⇅</span></th>
+            <th class="sortable" onclick="sortTable('drug',9,false,this)">藥商／給付章節<span class="sort-ind">⇅</span></th>
+          </tr>
+        </thead>
+        <tbody id="drug-body"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-brand">
+    <div>🏥 本工具由 <b>萬華衛康內科診所</b> 與 <b>Google Antigravity</b> 共同設計建置，免費提供醫護同仁與民眾查詢分享。</div>
+    <div>📌 資料來源：衛生福利部中央健康保險署公開資訊（INAE3000 健保用藥品項、INAE5000 醫療服務給付項目及支付標準），實際給付規定與點數以健保署最新公告為準。</div>
+  </div>
+  <div class="cta-group">
+    <a class="cta cta-map" href="https://maps.app.goo.gl/7aXC49YP84Gz7LCX8" target="_blank" rel="noopener">📍 導航至萬華衛康內科診所</a>
+    <a class="cta cta-line" href="https://line.23092807.com" target="_blank" rel="noopener">💬 加入衛康官方 LINE</a>
+  </div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+// Compact row indices:
+// drugs: [0:code, 1:ename, 2:cname, 3:mixture, 4:ing_summary, 5:primary_ing, 6:dose_form, 7:atc, 8:price, 9:druggist, 10:chapters, 11:lic_url]
+// fees:  [0:code, 1:cname, 2:ename, 3:price, 4:date_range, 5:chapter, 6:memo, 7:is_clinic_c]
+let ALL_DRUGS = [];
+let ALL_FEES = [];
+let DATA_READY = false;
+let curKind = 'all';
+let curFees = [];
+let curDrugs = [];
+const sortState = { fee: { col: -1, dir: 1 }, drug: { col: -1, dir: 1 } };
+const MAX_RENDER = 250;
+
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(window.__tt); window.__tt = setTimeout(() => t.style.display = 'none', 2200);
+}
+function copyText(txt) {
+  navigator.clipboard.writeText(txt).then(() => toast('已複製：' + txt));
+}
+function shareTool() {
+  const q = document.getElementById('q').value.trim();
+  const url = new URL(location.href);
+  if (q) url.searchParams.set('q', q); else url.searchParams.delete('q');
+  const shareUrl = url.toString();
+  const title = '健保用藥品項 ＆ 支付標準極速查詢｜萬華衛康內科診所';
+  if (navigator.share) {
+    navigator.share({ title, text: '免費極速查詢健保藥品、同成分、ATC 與健保支付標準（萬華衛康內科診所 × Antigravity 設計）', url: shareUrl }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(shareUrl).then(() => toast('🔗 已複製分享連結！歡迎轉傳給親友與同仁'));
+  }
+}
+function setKind(k, btn) {
+  curKind = k;
+  document.querySelectorAll('.chip[data-k]').forEach(b => b.classList.remove('on'));
+  if (btn) btn.classList.add('on');
+  doSearch();
+}
+function quickQ(val) {
+  document.getElementById('q').value = val;
+  doSearch();
+}
+function findSameIng(ingName) {
+  if (!ingName) return;
+  document.getElementById('q').value = ingName;
+  setKind('drug', document.querySelector('.chip[data-k="drug"]'));
+}
+function findSameAtc(atcCode) {
+  if (!atcCode) return;
+  document.getElementById('q').value = atcCode;
+  setKind('drug', document.querySelector('.chip[data-k="drug"]'));
+}
+function resetAll() {
+  document.getElementById('q').value = '';
+  document.getElementById('sel-mix').value = '';
+  document.getElementById('inp-str').value = '';
+  document.getElementById('inp-df').value = '';
+  document.getElementById('chk-c').checked = false;
+  setKind('all', document.querySelector('.chip[data-k="all"]'));
+}
+
+function sortTable(tblKey, colIdx, isNum, thEl) {
+  const st = sortState[tblKey];
+  if (st.col === colIdx) st.dir = -st.dir;
+  else { st.col = colIdx; st.dir = 1; }
+  const arr = tblKey === 'fee' ? curFees : curDrugs;
+  arr.sort((a, b) => {
+    const va = a[colIdx], vb = b[colIdx];
+    if (isNum) {
+      const na = (va === '' || va == null) ? -1e18 : Number(va);
+      const nb = (vb === '' || vb == null) ? -1e18 : Number(vb);
+      return (na - nb) * st.dir;
+    }
+    return String(va ?? '').toUpperCase().localeCompare(String(vb ?? '').toUpperCase(), 'zh-Hant') * st.dir;
+  });
+  const tbl = document.getElementById(tblKey + '-tbl');
+  tbl.querySelectorAll('th.sortable').forEach(th => {
+    th.classList.remove('sorted-asc', 'sorted-desc');
+    const ind = th.querySelector('.sort-ind');
+    if (ind) ind.textContent = '⇅';
+  });
+  if (thEl) {
+    thEl.classList.add(st.dir === 1 ? 'sorted-asc' : 'sorted-desc');
+    const ind = thEl.querySelector('.sort-ind');
+    if (ind) ind.textContent = st.dir === 1 ? '▲' : '▼';
+  }
+  if (tblKey === 'fee') renderFees();
+  else renderDrugs();
+}
+
+function renderFees() {
+  const sec = document.getElementById('fee-sec');
+  const body = document.getElementById('fee-body');
+  if (!curFees.length) { sec.style.display = 'none'; return; }
+  sec.style.display = 'block';
+  const shown = curFees.slice(0, MAX_RENDER);
+  document.getElementById('fee-title').textContent = `🧪 診療／檢驗支付標準（共 ${curFees.length} 筆${curFees.length > MAX_RENDER ? '，顯示前 ' + MAX_RENDER + ' 筆' : ''}）`;
+  body.innerHTML = shown.map(f => {
+    const cp = `${f[0]} ${f[1]}${f[2] ? ' / ' + f[2] : ''}`;
+    return `<tr>
+      <td style="white-space:nowrap;"><span class="code-badge" onclick="copyText('${esc(cp).replace(/'/g,"\\'")}')">${esc(f[0])}</span>${f[7] ? '<span class="c-badge">診所C碼</span>' : ''}</td>
+      <td><b>${esc(f[1])}</b></td>
+      <td>${esc(f[2])}</td>
+      <td class="price">${f[3] !== '' ? Number(f[3]).toLocaleString() + ' 點' : ''}</td>
+      <td style="white-space:nowrap;font-size:12px;">${esc(f[4])}</td>
+      <td style="font-size:12px;max-width:320px;"><div>${esc(f[5])}</div><div class="sub-txt">${esc(f[6])}</div></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderDrugs() {
+  const sec = document.getElementById('drug-sec');
+  const body = document.getElementById('drug-body');
+  if (!curDrugs.length) { sec.style.display = 'none'; return; }
+  sec.style.display = 'block';
+  const shown = curDrugs.slice(0, MAX_RENDER);
+  document.getElementById('drug-title').textContent = `💊 健保給付用藥品項（共 ${curDrugs.length} 筆${curDrugs.length > MAX_RENDER ? '，顯示前 ' + MAX_RENDER + ' 筆' : ''}）`;
+  body.innerHTML = shown.map(r => {
+    const cp = `${r[0]} ${r[2]} (${r[1]})`;
+    const sameBtn = r[5]
+      ? `<div><button class="same-btn" onclick="findSameIng('${esc(r[5]).replace(/'/g,"\\'")}')">🔍 查同成分 (${esc(r[5])})</button></div>`
+      : '';
+    const atcBtn = r[7]
+      ? `<div><span class="atc-badge">${esc(r[7])}</span></div><div><button class="same-btn same-atc-btn" onclick="findSameAtc('${esc(r[7]).replace(/'/g,"\\'")}')">🔍 查同ATC</button></div>`
+      : '';
+    return `<tr>
+      <td style="white-space:nowrap;"><span class="code-badge" onclick="copyText('${esc(cp).replace(/'/g,"\\'")}')">${esc(r[0])}</span>
+          <div class="sub-txt">${r[11] ? `<a href="${esc(r[11])}" target="_blank" rel="noopener">FDA許可證</a>` : ''}</div></td>
+      <td><b>${esc(r[1])}</b><div class="sub-txt">${esc(r[2])}</div></td>
+      <td style="white-space:nowrap;"><span class="mix-badge">${esc(r[3])}</span></td>
+      <td style="max-width:290px;font-size:12.5px;">${esc(r[4])}${sameBtn}</td>
+      <td style="white-space:nowrap;font-size:12.5px;">${esc(r[6])}</td>
+      <td style="white-space:nowrap;">${atcBtn}</td>
+      <td class="price">${r[8] !== '' ? Number(r[8]).toLocaleString() + ' 元' : ''}</td>
+      <td style="font-size:12px;max-width:250px;"><div>${esc(r[9])}</div><div class="sub-txt">${r[10] ? '給付章節：' + esc(r[10]) : ''}</div></td>
+    </tr>`;
+  }).join('');
+}
+
+function doSearch() {
+  if (!DATA_READY) return;
+  const qRaw = document.getElementById('q').value.trim();
+  const cOnly = document.getElementById('chk-c').checked;
+  const mix = document.getElementById('sel-mix').value;
+  const strF = document.getElementById('inp-str').value.trim().toUpperCase();
+  const dfF = document.getElementById('inp-df').value.trim().toUpperCase();
+  const st = document.getElementById('status-bar');
+
+  if (!qRaw && !cOnly && !mix && !strF && !dfF) {
+    st.textContent = '請輸入健保碼、中英文藥名、成分或 ATC，或點擊上方範例快查（表頭皆可點擊 A-Z / Z-A 排序）。';
+    curFees = []; curDrugs = [];
+    renderFees(); renderDrugs();
+    return;
+  }
+
+  const t0 = performance.now();
+  const tokens = qRaw ? qRaw.toUpperCase().split(/\s+/).filter(Boolean) : [];
+  const qUp = qRaw.toUpperCase();
+
+  // Filter fees
+  if (curKind === 'all' || curKind === 'fee') {
+    if (tokens.length || cOnly) {
+      curFees = ALL_FEES.filter(f => {
+        if (cOnly && !f[7]) return false;
+        if (!tokens.length) return true;
+        const hay = (f[0] + ' ' + f[1] + ' ' + f[2] + ' ' + f[6]).toUpperCase();
+        return tokens.every(tk => hay.includes(tk));
+      });
+      if (qUp) {
+        curFees.sort((a, b) => (b[0].toUpperCase() === qUp ? 1 : 0) - (a[0].toUpperCase() === qUp ? 1 : 0) || (b[7] - a[7]));
+      }
+    } else {
+      curFees = [];
+    }
+  } else {
+    curFees = [];
+  }
+
+  // Filter drugs
+  if (curKind === 'all' || curKind === 'drug') {
+    if (tokens.length || mix || strF || dfF) {
+      curDrugs = ALL_DRUGS.filter(r => {
+        if (mix && r[3] !== mix) return false;
+        if (strF && !r[4].toUpperCase().includes(strF)) return false;
+        if (dfF && !r[6].toUpperCase().includes(dfF)) return false;
+        if (!tokens.length) return true;
+        const hay = (r[0] + ' ' + r[1] + ' ' + r[2] + ' ' + r[4] + ' ' + r[7] + ' ' + r[9]).toUpperCase();
+        return tokens.every(tk => hay.includes(tk));
+      });
+      if (qUp) {
+        curDrugs.sort((a, b) =>
+          (b[0].toUpperCase() === qUp ? 1 : 0) - (a[0].toUpperCase() === qUp ? 1 : 0) ||
+          (b[7].toUpperCase() === qUp ? 1 : 0) - (a[7].toUpperCase() === qUp ? 1 : 0) ||
+          (Number(b[8] || 0) - Number(a[8] || 0))
+        );
+      }
+    } else {
+      curDrugs = [];
+    }
+  } else {
+    curDrugs = [];
+  }
+
+  const ms = Math.max(1, Math.round(performance.now() - t0));
+  st.textContent = `⚡ 查詢完成（${ms} ms）：支付標準 ${curFees.length} 筆、給付用藥 ${curDrugs.length} 筆（點擊表頭可 A-Z / Z-A 排序；點擊健保碼可直接複製）`;
+  renderFees();
+  renderDrugs();
+}
+
+async function initData() {
+  try {
+    const [mRes, fRes, dRes] = await Promise.all([
+      fetch('./data/meta.json'),
+      fetch('./data/nhi_fees.json'),
+      fetch('./data/nhi_drugs.json'),
+    ]);
+    const meta = await mRes.json();
+    ALL_FEES = await fRes.json();
+    ALL_DRUGS = await dRes.json();
+    DATA_READY = true;
+    document.getElementById('meta-info').textContent =
+      `資料更新：${(meta.sync_at || '').slice(0, 10)}｜用藥 ${Number(meta.rx_total_cnt || ALL_DRUGS.length).toLocaleString()} 筆・支付標準 ${Number(meta.fee_cnt || ALL_FEES.length).toLocaleString()} 筆`;
+    document.getElementById('status-bar').textContent =
+      '✅ 資料載入完成！請輸入健保碼、中英文藥名、成分或 ATC 開始查詢，或點擊上方範例快查。';
+    const sp = new URLSearchParams(location.search);
+    const q0 = sp.get('q');
+    if (q0) { document.getElementById('q').value = q0; doSearch(); }
+  } catch (e) {
+    document.getElementById('status-bar').textContent = '❌ 資料載入失敗：' + e.message;
+  }
+}
+initData();
+</script>
+</body>
+</html>
