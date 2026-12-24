@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>健保用藥品項 ＆ 支付標準極速查詢｜萬華衛康內科診所 × Antigravity</title>
-<meta name="description" content="免費公開查詢全台健保給付用藥（13,900+筆）與診療／檢驗支付標準（6,100+筆），支援一鍵查同成分、查同ATC、單複方／含量／劑型篩選與全欄位排序。由萬華衛康內科診所與 Google Antigravity 設計建置。">
+<meta name="description" content="免費公開查詢全台健保給付用藥（13,900+筆）與診療／檢驗支付標準（6,100+筆），支援一鍵查同成分、查同ATC、單複方／含量／劑型篩選、欄位自由顯示與全欄位排序。由萬華衛康內科診所與 Google Antigravity 設計建置。">
 <meta property="og:title" content="健保用藥品項 ＆ 支付標準極速查詢｜萬華衛康內科診所 × Antigravity">
 <meta property="og:description" content="毫秒查詢 13,900+ 筆健保藥品與 6,100+ 筆健保支付標準，一鍵查同成分、查同ATC、診所C碼篩選，完全免費公開分享。">
 <meta property="og:type" content="website">
@@ -20,7 +20,7 @@
          background:var(--bg); color:var(--txt); line-height:1.5; }
   .hero { background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 60%,#0f766e 100%); color:#fff;
           padding:18px 18px 16px; position:sticky; top:0; z-index:30; box-shadow:0 4px 16px rgba(15,23,42,.22); }
-  .hero-in { max-width:1380px; margin:0 auto; display:flex; align-items:center; justify-content:space-between;
+  .hero-in { max-width:1440px; margin:0 auto; display:flex; align-items:center; justify-content:space-between;
              flex-wrap:wrap; gap:12px; }
   .hero h1 { margin:0; font-size:20px; letter-spacing:.2px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .hero .credit { font-size:12.5px; color:#cbd5e1; margin-top:4px; }
@@ -33,7 +33,7 @@
   .cta-line { background:var(--line); }
   .cta-map { background:var(--gmap); }
   .cta-share { background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.35); }
-  .wrap { max-width:1380px; margin:16px auto; padding:0 14px 48px; }
+  .wrap { max-width:1440px; margin:16px auto; padding:0 14px 48px; }
   .search-card { background:var(--card); border-radius:14px; padding:16px; border:1px solid #e2e8f0;
                  box-shadow:0 2px 12px rgba(15,23,42,.06); margin-bottom:14px; }
   .search-row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
@@ -57,6 +57,9 @@
   .qhint:hover { background:#e0f2fe; border-color:#38bdf8; color:#0369a1; }
   .sec-hd { display:flex; align-items:center; justify-content:space-between; margin:16px 0 8px; flex-wrap:wrap; gap:8px; }
   .sec-hd h2 { margin:0; font-size:16px; color:#1e293b; }
+  .col-toggles { display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:12.5px;
+                 background:#fff; padding:5px 10px; border-radius:10px; border:1px solid #e2e8f0; }
+  .col-toggles label { display:inline-flex; align-items:center; gap:3px; cursor:pointer; font-weight:600; color:#334155; }
   .tbl-box { background:var(--card); border-radius:12px; border:1px solid #e2e8f0; overflow-x:auto;
              box-shadow:0 1px 6px rgba(15,23,42,.04); }
   table { width:100%; border-collapse:collapse; font-size:13.5px; }
@@ -68,6 +71,7 @@
   th.sorted-asc .sort-ind, th.sorted-desc .sort-ind { color:var(--pri); font-weight:900; }
   td { padding:8px 10px; border-bottom:1px solid #f1f5f9; vertical-align:top; }
   tr:hover td { background:#f8fafc; }
+  .col-hide { display:none !important; }
   .code-badge { font-family:Consolas,monospace; font-weight:800; background:#eff6ff; color:#1d4ed8;
                 padding:2px 7px; border-radius:6px; display:inline-block; cursor:pointer; }
   .c-badge { background:var(--grn-bg); color:var(--grn); font-size:11px; font-weight:800;
@@ -84,7 +88,7 @@
   .price { font-weight:800; color:var(--teal); white-space:nowrap; text-align:right; }
   .sub-txt { font-size:12px; color:var(--sub); margin-top:2px; }
   .loading-box { text-align:center; padding:34px 16px; color:#475569; font-size:14.5px; }
-  .footer { max-width:1380px; margin:24px auto 0; padding:18px 16px 32px; border-top:1px solid #cbd5e1;
+  .footer { max-width:1440px; margin:24px auto 0; padding:18px 16px 32px; border-top:1px solid #cbd5e1;
             display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;
             font-size:12.5px; color:#475569; }
   .footer-brand { line-height:1.7; }
@@ -168,17 +172,20 @@
   </div>
 
   <section id="fee-sec" style="display:none;">
-    <div class="sec-hd"><h2 id="fee-title">🧪 診療／檢驗支付標準</h2></div>
+    <div class="sec-hd">
+      <h2 id="fee-title">🧪 診療／檢驗支付標準</h2>
+      <div class="col-toggles" id="fee-col-toggles"></div>
+    </div>
     <div class="tbl-box">
       <table id="fee-tbl">
         <thead>
           <tr>
-            <th class="sortable" onclick="sortTable('fee',0,false,this)">健保碼<span class="sort-ind">⇅</span></th>
-            <th class="sortable" onclick="sortTable('fee',1,false,this)">中文名稱<span class="sort-ind">⇅</span></th>
-            <th class="sortable" onclick="sortTable('fee',2,false,this)">英文名稱<span class="sort-ind">⇅</span></th>
-            <th class="sortable" style="text-align:right;" onclick="sortTable('fee',3,true,this)">支付點數<span class="sort-ind">⇅</span></th>
-            <th class="sortable" onclick="sortTable('fee',4,false,this)">生效起迄<span class="sort-ind">⇅</span></th>
-            <th class="sortable" onclick="sortTable('fee',5,false,this)">章節／備註<span class="sort-ind">⇅</span></th>
+            <th class="sortable" data-ck="code" onclick="sortTable('fee',0,false,this)">健保碼<span class="sort-ind">⇅</span></th>
+            <th class="sortable" data-ck="cname" onclick="sortTable('fee',1,false,this)">中文名稱<span class="sort-ind">⇅</span></th>
+            <th class="sortable" data-ck="ename" onclick="sortTable('fee',2,false,this)">英文名稱<span class="sort-ind">⇅</span></th>
+            <th class="sortable" data-ck="price" style="text-align:right;" onclick="sortTable('fee',3,true,this)">支付點數<span class="sort-ind">⇅</span></th>
+            <th class="sortable" data-ck="date" onclick="sortTable('fee',4,false,this)">生效起迄<span class="sort-ind">⇅</span></th>
+            <th class="sortable" data-ck="chap" onclick="sortTable('fee',5,false,this)">章節／備註<span class="sort-ind">⇅</span></th>
           </tr>
         </thead>
         <tbody id="fee-body"></tbody>
@@ -187,19 +194,23 @@
   </section>
 
   <section id="drug-sec" style="display:none;">
-    <div class="sec-hd"><h2 id="drug-title">💊 健保給付用藥品項</h2></div>
+    <div class="sec-hd">
+      <h2 id="drug-title">💊 健保給付用藥品項</h2>
+      <div class="col-toggles" id="drug-col-toggles"></div>
+    </div>
     <div class="tbl-box">
       <table id="drug-tbl">
         <thead>
           <tr>
-            <th class="sortable" onclick="sortTable('drug',0,false,this)">藥品代碼<span class="sort-ind">⇅</span></th>
-            <th class="sortable" onclick="sortTable('drug',1,false,this)">英文名／中文名<span class="sort-ind">⇅</span></th>
-            <th class="sortable" onclick="sortTable('drug',3,false,this)">單複方<span class="sort-ind">⇅</span></th>
-            <th class="sortable" onclick="sortTable('drug',4,false,this)">成分與含量<span class="sort-ind">⇅</span></th>
-            <th class="sortable" onclick="sortTable('drug',6,false,this)">劑型<span class="sort-ind">⇅</span></th>
-            <th class="sortable" onclick="sortTable('drug',7,false,this)">ATC<span class="sort-ind">⇅</span></th>
-            <th class="sortable" style="text-align:right;" onclick="sortTable('drug',8,true,this)">健保價<span class="sort-ind">⇅</span></th>
-            <th class="sortable" onclick="sortTable('drug',9,false,this)">藥商／給付章節<span class="sort-ind">⇅</span></th>
+            <th class="sortable" data-ck="code" onclick="sortTable('drug',0,false,this)">藥品代碼<span class="sort-ind">⇅</span></th>
+            <th class="sortable" data-ck="ename" onclick="sortTable('drug',1,false,this)">英文名<span class="sort-ind">⇅</span></th>
+            <th class="sortable" data-ck="cname" onclick="sortTable('drug',2,false,this)">中文名<span class="sort-ind">⇅</span></th>
+            <th class="sortable" data-ck="mix" onclick="sortTable('drug',3,false,this)">單複方<span class="sort-ind">⇅</span></th>
+            <th class="sortable" data-ck="ing" onclick="sortTable('drug',4,false,this)">成分與含量<span class="sort-ind">⇅</span></th>
+            <th class="sortable" data-ck="df" onclick="sortTable('drug',6,false,this)">劑型<span class="sort-ind">⇅</span></th>
+            <th class="sortable" data-ck="atc" onclick="sortTable('drug',7,false,this)">ATC<span class="sort-ind">⇅</span></th>
+            <th class="sortable" data-ck="price" style="text-align:right;" onclick="sortTable('drug',8,true,this)">健保價<span class="sort-ind">⇅</span></th>
+            <th class="sortable" data-ck="mfg" onclick="sortTable('drug',9,false,this)">藥商／給付章節<span class="sort-ind">⇅</span></th>
           </tr>
         </thead>
         <tbody id="drug-body"></tbody>
@@ -232,6 +243,54 @@ let curFees = [];
 let curDrugs = [];
 const sortState = { fee: { col: -1, dir: 1 }, drug: { col: -1, dir: 1 } };
 const MAX_RENDER = 250;
+
+const COL_DEFS = {
+  fee: [
+    ['code', '健保碼'], ['cname', '中文名稱'], ['ename', '英文名稱'],
+    ['price', '支付點數'], ['date', '生效起迄'], ['chap', '章節／備註']
+  ],
+  drug: [
+    ['code', '藥品代碼'], ['ename', '英文名'], ['cname', '中文名'], ['mix', '單複方'],
+    ['ing', '成分與含量'], ['df', '劑型'], ['atc', 'ATC'], ['price', '健保價'], ['mfg', '藥商／給付章節']
+  ]
+};
+const LS_COL_KEY = '__nhi_lookup_cols_public_v1';
+let colVis = { fee: {}, drug: {} };
+try {
+  const saved = JSON.parse(localStorage.getItem(LS_COL_KEY) || '{}');
+  if (saved && saved.fee && saved.drug) colVis = saved;
+} catch (e) {}
+['fee', 'drug'].forEach(k => {
+  COL_DEFS[k].forEach(([ck]) => {
+    if (colVis[k][ck] === undefined) colVis[k][ck] = true;
+  });
+});
+
+function buildColToggles() {
+  ['fee', 'drug'].forEach(tblKey => {
+    const box = document.getElementById(tblKey + '-col-toggles');
+    if (!box) return;
+    box.innerHTML = '<span style="color:#64748b;font-weight:700;">顯示欄位：</span>' +
+      COL_DEFS[tblKey].map(([ck, lbl]) =>
+        `<label><input type="checkbox" ${colVis[tblKey][ck] ? 'checked' : ''} onchange="toggleCol('${tblKey}','${ck}',this.checked)">${lbl}</label>`
+      ).join('');
+  });
+  applyColVis('fee');
+  applyColVis('drug');
+}
+function toggleCol(tblKey, ck, checked) {
+  colVis[tblKey][ck] = !!checked;
+  try { localStorage.setItem(LS_COL_KEY, JSON.stringify(colVis)); } catch (e) {}
+  applyColVis(tblKey);
+}
+function applyColVis(tblKey) {
+  const tbl = document.getElementById(tblKey + '-tbl');
+  if (!tbl) return;
+  tbl.querySelectorAll('[data-ck]').forEach(el => {
+    const ck = el.getAttribute('data-ck');
+    el.classList.toggle('col-hide', colVis[tblKey][ck] === false);
+  });
+}
 
 function esc(s) {
   return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -324,14 +383,15 @@ function renderFees() {
   body.innerHTML = shown.map(f => {
     const cp = `${f[0]} ${f[1]}${f[2] ? ' / ' + f[2] : ''}`;
     return `<tr>
-      <td style="white-space:nowrap;"><span class="code-badge" onclick="copyText('${esc(cp).replace(/'/g,"\\'")}')">${esc(f[0])}</span>${f[7] ? '<span class="c-badge">診所C碼</span>' : ''}</td>
-      <td><b>${esc(f[1])}</b></td>
-      <td>${esc(f[2])}</td>
-      <td class="price">${f[3] !== '' ? Number(f[3]).toLocaleString() + ' 點' : ''}</td>
-      <td style="white-space:nowrap;font-size:12px;">${esc(f[4])}</td>
-      <td style="font-size:12px;max-width:320px;"><div>${esc(f[5])}</div><div class="sub-txt">${esc(f[6])}</div></td>
+      <td data-ck="code" style="white-space:nowrap;"><span class="code-badge" onclick="copyText('${esc(cp).replace(/'/g,"\\'")}')">${esc(f[0])}</span>${f[7] ? '<span class="c-badge">診所C碼</span>' : ''}</td>
+      <td data-ck="cname"><b>${esc(f[1])}</b></td>
+      <td data-ck="ename">${esc(f[2])}</td>
+      <td data-ck="price" class="price">${f[3] !== '' ? Number(f[3]).toLocaleString() + ' 點' : ''}</td>
+      <td data-ck="date" style="white-space:nowrap;font-size:12px;">${esc(f[4])}</td>
+      <td data-ck="chap" style="font-size:12px;max-width:320px;"><div>${esc(f[5])}</div><div class="sub-txt">${esc(f[6])}</div></td>
     </tr>`;
   }).join('');
+  applyColVis('fee');
 }
 
 function renderDrugs() {
@@ -350,17 +410,19 @@ function renderDrugs() {
       ? `<div><span class="atc-badge">${esc(r[7])}</span></div><div><button class="same-btn same-atc-btn" onclick="findSameAtc('${esc(r[7]).replace(/'/g,"\\'")}')">🔍 查同ATC</button></div>`
       : '';
     return `<tr>
-      <td style="white-space:nowrap;"><span class="code-badge" onclick="copyText('${esc(cp).replace(/'/g,"\\'")}')">${esc(r[0])}</span>
+      <td data-ck="code" style="white-space:nowrap;"><span class="code-badge" onclick="copyText('${esc(cp).replace(/'/g,"\\'")}')">${esc(r[0])}</span>
           <div class="sub-txt">${r[11] ? `<a href="${esc(r[11])}" target="_blank" rel="noopener">FDA許可證</a>` : ''}</div></td>
-      <td><b>${esc(r[1])}</b><div class="sub-txt">${esc(r[2])}</div></td>
-      <td style="white-space:nowrap;"><span class="mix-badge">${esc(r[3])}</span></td>
-      <td style="max-width:290px;font-size:12.5px;">${esc(r[4])}${sameBtn}</td>
-      <td style="white-space:nowrap;font-size:12.5px;">${esc(r[6])}</td>
-      <td style="white-space:nowrap;">${atcBtn}</td>
-      <td class="price">${r[8] !== '' ? Number(r[8]).toLocaleString() + ' 元' : ''}</td>
-      <td style="font-size:12px;max-width:250px;"><div>${esc(r[9])}</div><div class="sub-txt">${r[10] ? '給付章節：' + esc(r[10]) : ''}</div></td>
+      <td data-ck="ename" style="min-width:160px;"><b>${esc(r[1])}</b></td>
+      <td data-ck="cname" style="min-width:130px;">${esc(r[2])}</td>
+      <td data-ck="mix" style="white-space:nowrap;"><span class="mix-badge">${esc(r[3])}</span></td>
+      <td data-ck="ing" style="max-width:290px;font-size:12.5px;">${esc(r[4])}${sameBtn}</td>
+      <td data-ck="df" style="white-space:nowrap;font-size:12.5px;">${esc(r[6])}</td>
+      <td data-ck="atc" style="white-space:nowrap;">${atcBtn}</td>
+      <td data-ck="price" class="price">${r[8] !== '' ? Number(r[8]).toLocaleString() + ' 元' : ''}</td>
+      <td data-ck="mfg" style="font-size:12px;max-width:250px;"><div>${esc(r[9])}</div><div class="sub-txt">${r[10] ? '給付章節：' + esc(r[10]) : ''}</div></td>
     </tr>`;
   }).join('');
+  applyColVis('drug');
 }
 
 function doSearch() {
@@ -373,7 +435,7 @@ function doSearch() {
   const st = document.getElementById('status-bar');
 
   if (!qRaw && !cOnly && !mix && !strF && !dfF) {
-    st.textContent = '請輸入健保碼、中英文藥名、成分或 ATC，或點擊上方範例快查（表頭皆可點擊 A-Z / Z-A 排序）。';
+    st.textContent = '請輸入健保碼、中英文藥名、成分或 ATC，或點擊上方範例快查（表頭可排序與勾選顯示欄位）。';
     curFees = []; curDrugs = [];
     renderFees(); renderDrugs();
     return;
@@ -383,7 +445,6 @@ function doSearch() {
   const tokens = qRaw ? qRaw.toUpperCase().split(/\s+/).filter(Boolean) : [];
   const qUp = qRaw.toUpperCase();
 
-  // Filter fees
   if (curKind === 'all' || curKind === 'fee') {
     if (tokens.length || cOnly) {
       curFees = ALL_FEES.filter(f => {
@@ -402,7 +463,6 @@ function doSearch() {
     curFees = [];
   }
 
-  // Filter drugs
   if (curKind === 'all' || curKind === 'drug') {
     if (tokens.length || mix || strF || dfF) {
       curDrugs = ALL_DRUGS.filter(r => {
@@ -428,11 +488,12 @@ function doSearch() {
   }
 
   const ms = Math.max(1, Math.round(performance.now() - t0));
-  st.textContent = `⚡ 查詢完成（${ms} ms）：支付標準 ${curFees.length} 筆、給付用藥 ${curDrugs.length} 筆（點擊表頭可 A-Z / Z-A 排序；點擊健保碼可直接複製）`;
+  st.textContent = `⚡ 查詢完成（${ms} ms）：支付標準 ${curFees.length} 筆、給付用藥 ${curDrugs.length} 筆（點擊表頭可排序；上方可勾選顯示欄位）`;
   renderFees();
   renderDrugs();
 }
 
+buildColToggles();
 async function initData() {
   try {
     const [mRes, fRes, dRes] = await Promise.all([
