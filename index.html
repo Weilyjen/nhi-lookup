@@ -138,13 +138,15 @@
       <label style="margin-left:6px;font-weight:700;cursor:pointer;">
         <input type="checkbox" id="chk-c" onchange="doSearch()"> 僅看診所可申報（尾碼 C）
       </label>
-      <span style="margin-left:auto;color:#64748b;">範例快查：</span>
+      <span style="margin-left:auto;color:#64748b;">主題快查：</span>
+      <span class="qhint" onclick="quickTheme('居家|在宅','fee',true)">🏠 居家</span>
+      <span class="qhint" onclick="quickTheme('機構','fee',true)">🏥 機構</span>
+      <span class="qhint" onclick="quickTheme('訪視費','fee',true)">🩺 訪視費</span>
       <span class="qhint" onclick="quickQ('09044C')">09044C LDL</span>
-      <span class="qhint" onclick="quickQ('12111C')">12111C 微白蛋白</span>
       <span class="qhint" onclick="quickQ('P1407C')">P1407C 糖尿病</span>
+      <span class="qhint" onclick="quickTheme('C10BA','drug',false)">💊 降脂複方</span>
+      <span class="qhint" onclick="quickTheme('A10BK','drug',false)">💊 SGLT2i</span>
       <span class="qhint" onclick="quickQ('NORVASC')">Norvasc</span>
-      <span class="qhint" onclick="quickQ('ATORVASTATIN')">Atorvastatin</span>
-      <span class="qhint" onclick="quickQ('C10AA05')">C10AA05</span>
     </div>
 
     <div class="drug-flt-bar">
@@ -325,6 +327,11 @@ function quickQ(val) {
   document.getElementById('q').value = val;
   doSearch();
 }
+function quickTheme(val, kind, clinicC) {
+  document.getElementById('q').value = val;
+  document.getElementById('chk-c').checked = !!clinicC;
+  setKind(kind || 'all', document.querySelector(`.chip[data-k="${kind || 'all'}"]`));
+}
 function findSameIng(ingName) {
   if (!ingName) return;
   document.getElementById('q').value = ingName;
@@ -451,7 +458,7 @@ function doSearch() {
         if (cOnly && !f[7]) return false;
         if (!tokens.length) return true;
         const hay = (f[0] + ' ' + f[1] + ' ' + f[2] + ' ' + f[6]).toUpperCase();
-        return tokens.every(tk => hay.includes(tk));
+        return tokens.every(tk => tk.includes('|') ? tk.split('|').some(p => p && hay.includes(p)) : hay.includes(tk));
       });
       if (qUp) {
         curFees.sort((a, b) => (b[0].toUpperCase() === qUp ? 1 : 0) - (a[0].toUpperCase() === qUp ? 1 : 0) || (b[7] - a[7]));
