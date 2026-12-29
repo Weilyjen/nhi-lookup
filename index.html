@@ -76,6 +76,12 @@
                 padding:2px 7px; border-radius:6px; display:inline-block; cursor:pointer; }
   .c-badge { background:var(--grn-bg); color:var(--grn); font-size:11px; font-weight:800;
              padding:2px 6px; border-radius:999px; margin-left:4px; }
+  .rw5-badge { background:#fef3c7; color:#b45309; border:1px solid #f59e0b; font-size:12px; font-weight:800;
+               padding:2px 7px; border-radius:6px; display:inline-block; white-space:nowrap; }
+  .rw1-badge { background:#e0f2fe; color:#0369a1; border:1px solid #38bdf8; font-size:12px; font-weight:800;
+               padding:2px 7px; border-radius:6px; display:inline-block; white-space:nowrap; }
+  .rw-banner { background:#fffbeb; border:1px solid #fcd34d; border-left:4px solid #d97706; color:#92400e;
+               border-radius:10px; padding:8px 12px; font-size:12.5px; margin-bottom:8px; line-height:1.55; }
   .atc-badge { font-family:Consolas,monospace; background:var(--pur-bg); color:var(--pur);
                font-size:11.5px; font-weight:800; padding:2px 6px; border-radius:5px; }
   .mix-badge { background:var(--amb-bg); color:var(--amb); font-size:11px; font-weight:800;
@@ -138,7 +144,11 @@
       <label style="margin-left:6px;font-weight:700;cursor:pointer;">
         <input type="checkbox" id="chk-c" onchange="doSearch()"> 僅看診所可申報（尾碼 C）
       </label>
+      <label style="margin-left:6px;font-weight:700;cursor:pointer;color:#b45309;">
+        <input type="checkbox" id="chk-rw" onchange="doSearch()"> 僅看有上傳獎勵(附件5)
+      </label>
       <span style="margin-left:auto;color:#64748b;">主題快查：</span>
+      <span class="qhint" onclick="quickReward()">💰 上傳獎勵</span>
       <span class="qhint" onclick="quickTheme('居家|在宅','fee',true)">🏠 居家</span>
       <span class="qhint" onclick="quickTheme('機構','fee',true)">🏥 機構</span>
       <span class="qhint" onclick="quickTheme('訪視費','fee',true)">🩺 訪視費</span>
@@ -178,6 +188,10 @@
       <h2 id="fee-title">🧪 診療／檢驗支付標準</h2>
       <div class="col-toggles" id="fee-col-toggles"></div>
     </div>
+    <div class="rw-banner">
+      ⏱️ <b>115/1/1 健保上傳結果獎勵提醒（附件 5）</b>：報告型資料（類別 2 影像／類別 3 病理）每筆獎勵 <b>5 元</b>，非報告型資料（類別 1 檢體檢驗）每筆獎勵 <b>1 元</b>。
+      請務必於<b>「報告日期」</b>（轉代檢為實際收到報告日）之時效內上傳：<b>24 小時內上傳＝100%</b>；<b>超過 24 小時但於 3 日內上傳＝50%</b>。
+    </div>
     <div class="tbl-box">
       <table id="fee-tbl">
         <thead>
@@ -186,6 +200,7 @@
             <th class="sortable" data-ck="cname" onclick="sortTable('fee',1,false,this)">中文名稱<span class="sort-ind">⇅</span></th>
             <th class="sortable" data-ck="ename" onclick="sortTable('fee',2,false,this)">英文名稱<span class="sort-ind">⇅</span></th>
             <th class="sortable" data-ck="price" style="text-align:right;" onclick="sortTable('fee',3,true,this)">支付點數<span class="sort-ind">⇅</span></th>
+            <th class="sortable" data-ck="rw" style="text-align:right;" onclick="sortTable('fee',8,true,this)">上傳獎勵費<span class="sort-ind">⇅</span></th>
             <th class="sortable" data-ck="date" onclick="sortTable('fee',4,false,this)">生效起迄<span class="sort-ind">⇅</span></th>
             <th class="sortable" data-ck="chap" onclick="sortTable('fee',5,false,this)">章節／備註<span class="sort-ind">⇅</span></th>
           </tr>
@@ -249,7 +264,7 @@ const MAX_RENDER = 250;
 const COL_DEFS = {
   fee: [
     ['code', '健保碼'], ['cname', '中文名稱'], ['ename', '英文名稱'],
-    ['price', '支付點數'], ['date', '生效起迄'], ['chap', '章節／備註']
+    ['price', '支付點數'], ['rw', '上傳獎勵費'], ['date', '生效起迄'], ['chap', '章節／備註']
   ],
   drug: [
     ['code', '藥品代碼'], ['ename', '英文名'], ['cname', '中文名'], ['mix', '單複方'],
@@ -330,7 +345,14 @@ function quickQ(val) {
 function quickTheme(val, kind, clinicC) {
   document.getElementById('q').value = val;
   document.getElementById('chk-c').checked = !!clinicC;
+  document.getElementById('chk-rw').checked = false;
   setKind(kind || 'all', document.querySelector(`.chip[data-k="${kind || 'all'}"]`));
+}
+function quickReward() {
+  document.getElementById('q').value = '';
+  document.getElementById('chk-c').checked = true;
+  document.getElementById('chk-rw').checked = true;
+  setKind('fee', document.querySelector('.chip[data-k="fee"]'));
 }
 function findSameIng(ingName) {
   if (!ingName) return;
@@ -348,6 +370,7 @@ function resetAll() {
   document.getElementById('inp-str').value = '';
   document.getElementById('inp-df').value = '';
   document.getElementById('chk-c').checked = false;
+  document.getElementById('chk-rw').checked = false;
   setKind('all', document.querySelector('.chip[data-k="all"]'));
 }
 
@@ -389,11 +412,19 @@ function renderFees() {
   document.getElementById('fee-title').textContent = `🧪 診療／檢驗支付標準（共 ${curFees.length} 筆${curFees.length > MAX_RENDER ? '，顯示前 ' + MAX_RENDER + ' 筆' : ''}）`;
   body.innerHTML = shown.map(f => {
     const cp = `${f[0]} ${f[1]}${f[2] ? ' / ' + f[2] : ''}`;
+    const rwTip = '報告日期24小時內上傳100%、逾24小時至3日內50%';
+    let rwHtml = '<span style="color:#cbd5e1;">—</span>';
+    if (f[8] >= 5) {
+      rwHtml = `<span class="rw5-badge" title="${rwTip}（類別${f[9]}：報告型）">5元 <small>類${f[9]}</small></span>`;
+    } else if (f[8] >= 1) {
+      rwHtml = `<span class="rw1-badge" title="${rwTip}（類別1：非報告型）">1元 <small>類1</small></span>`;
+    }
     return `<tr>
       <td data-ck="code" style="white-space:nowrap;"><span class="code-badge" onclick="copyText('${esc(cp).replace(/'/g,"\\'")}')">${esc(f[0])}</span>${f[7] ? '<span class="c-badge">診所C碼</span>' : ''}</td>
       <td data-ck="cname"><b>${esc(f[1])}</b></td>
       <td data-ck="ename">${esc(f[2])}</td>
       <td data-ck="price" class="price">${f[3] !== '' ? Number(f[3]).toLocaleString() + ' 點' : ''}</td>
+      <td data-ck="rw" style="text-align:right;white-space:nowrap;">${rwHtml}</td>
       <td data-ck="date" style="white-space:nowrap;font-size:12px;">${esc(f[4])}</td>
       <td data-ck="chap" style="font-size:12px;max-width:320px;"><div>${esc(f[5])}</div><div class="sub-txt">${esc(f[6])}</div></td>
     </tr>`;
@@ -436,12 +467,13 @@ function doSearch() {
   if (!DATA_READY) return;
   const qRaw = document.getElementById('q').value.trim();
   const cOnly = document.getElementById('chk-c').checked;
+  const rwOnly = document.getElementById('chk-rw').checked;
   const mix = document.getElementById('sel-mix').value;
   const strF = document.getElementById('inp-str').value.trim().toUpperCase();
   const dfF = document.getElementById('inp-df').value.trim().toUpperCase();
   const st = document.getElementById('status-bar');
 
-  if (!qRaw && !cOnly && !mix && !strF && !dfF) {
+  if (!qRaw && !cOnly && !rwOnly && !mix && !strF && !dfF) {
     st.textContent = '請輸入健保碼、中英文藥名、成分或 ATC，或點擊上方範例快查（表頭可排序與勾選顯示欄位）。';
     curFees = []; curDrugs = [];
     renderFees(); renderDrugs();
@@ -453,15 +485,18 @@ function doSearch() {
   const qUp = qRaw.toUpperCase();
 
   if (curKind === 'all' || curKind === 'fee') {
-    if (tokens.length || cOnly) {
+    if (tokens.length || cOnly || rwOnly) {
       curFees = ALL_FEES.filter(f => {
         if (cOnly && !f[7]) return false;
+        if (rwOnly && !(f[8] > 0)) return false;
         if (!tokens.length) return true;
         const hay = (f[0] + ' ' + f[1] + ' ' + f[2] + ' ' + f[6]).toUpperCase();
         return tokens.every(tk => tk.includes('|') ? tk.split('|').some(p => p && hay.includes(p)) : hay.includes(tk));
       });
       if (qUp) {
         curFees.sort((a, b) => (b[0].toUpperCase() === qUp ? 1 : 0) - (a[0].toUpperCase() === qUp ? 1 : 0) || (b[7] - a[7]));
+      } else if (rwOnly) {
+        curFees.sort((a, b) => (b[8] - a[8]) || a[0].localeCompare(b[0]));
       }
     } else {
       curFees = [];
